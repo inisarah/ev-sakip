@@ -1,0 +1,16 @@
+stages:
+    - run
+
+docker-run:
+  image: ubuntu:latest
+  stage: run
+  before_script:
+    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )'
+    - eval $(ssh-agent -s)
+    - ssh-add <(echo "$SSH_PRIVATE_KEY")
+    - mkdir -p ~/.ssh
+    - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
+    - '[[ -f /.dockerenv ]] && ssh-keyscan -H "$SSH_HOSTNAME_DEV" > ~/.ssh/known_hosts'
+  script:
+    - ssh root@$SSH_HOSTNAME_DEV "cd /home/project/esakip ;git pull origin main ; docker compose build ; docker compose down --remove-orphans ; docker compose up -d "
+

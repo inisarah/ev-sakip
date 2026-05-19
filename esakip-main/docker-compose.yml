@@ -1,0 +1,15 @@
+
+version: "3.9"
+services:
+  webapp:
+    user: root
+    build:
+      context: .
+      dockerfile: ./Dockerfile.apache
+    ports:
+      - 8000:8888
+    restart: always
+    volumes:
+        # - /Users/reja-datin/Documents/kantor/project/evsakip:/var/www
+      - /home/project/esakip:/var/www
+      - /etc/nginx/ssl:/etc/apache2/ssl

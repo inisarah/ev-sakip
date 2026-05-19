@@ -1,0 +1,529 @@
+<?php 
+
+class M_pm extends CI_Model {
+
+	public function get_data ()
+	{
+
+	 $this->db->get('ta_pm'); 
+	}
+
+	public function get_data2 ()
+	{
+
+	 return $this->db->get('ref_unit')->result_array(); 
+	}
+
+	public function get_data3 ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,b.bobot as bobot1 from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ref_komponen e on a.id_komponen=e.id_komponen left join ref_unit f on a.id_unit=f.id_unit where a.tahun = '$tahun'  and a.id_unit = '$id_unit' ");
+	 return $query->result_array();
+	}
+
+	public function get_data30 ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,  (sum(a.jawaban1)/c.bobot2)*100 as skorpersen, sum(a.jawaban1) as skor,
+			(CASE 
+        WHEN '90'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='100' THEN 'AA'
+        WHEN '80'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='90' THEN 'A' 
+        WHEN '70'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='80' THEN 'BB'
+        WHEN '60'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='70' THEN 'B'  
+        WHEN '50'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='60' THEN 'CC'
+        WHEN '30'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='50' THEN 'C'
+        WHEN '0'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='30' THEN 'D'
+        ELSE ''
+        END) as jawabanantara
+ 		from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 where a.tahun = '$tahun'  and a.id_unit = '$id_unit' GROUP BY a.id_pm0 ");
+	 return $query->result_array();
+	}
+
+
+	public function get_data300 ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *, sum((b.jawaban0)) as nilaik, 
+			((sum((b.jawaban0))/a.bobot)*100) as nilaikpersen
+			 from ref_komponen a inner join ta_pm0 b on a.id_komponen=b.id_komponen inner join ref_subkomponen c on b.id_subkomponen=c.id_subkomponen where b.tahun = '$tahun' and b.id_unit = '$id_unit' GROUP BY a.id_komponen ");
+		return $query->result_array();
+	}
+
+
+	public function get_datasub1ai ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,  (sum(a.jawaban1)/c.bobot2)*100 as skorpersen, sum(a.jawaban1) as skor,
+			(CASE 
+        WHEN '90'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='100' THEN 'AA'
+        WHEN '80'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='90' THEN 'A' 
+        WHEN '70'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='80' THEN 'BB'
+        WHEN '60'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='70' THEN 'B'  
+        WHEN '50'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='60' THEN 'CC'
+        WHEN '30'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='50' THEN 'C'
+        WHEN '0'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='30' THEN 'D'
+        ELSE ''
+        END) as jawabanantara, 
+			d.jawaban0 as nilai,
+			(d.jawaban0/c.bobot2)*100 as nilaipersen
+			from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 1 and a.tahun = '$tahun' and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	
+
+	public function get_datasub1a ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT * from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 1 and a.tahun = '$tahun' and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+
+	public function get_datasub1bi ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,  (sum(a.jawaban1)/c.bobot2)*100 as skorpersen, sum(a.jawaban1) as skor,
+			(CASE 
+        WHEN '90'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='100' THEN 'AA'
+        WHEN '80'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='90' THEN 'A' 
+        WHEN '70'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='80' THEN 'BB'
+        WHEN '60'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='70' THEN 'B'  
+        WHEN '50'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='60' THEN 'CC'
+        WHEN '30'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='50' THEN 'C'
+        WHEN '0'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='30' THEN 'D'
+        ELSE ''
+        END) as jawabanantara, 
+			d.jawaban0 as nilai,
+			(d.jawaban0/c.bobot2)*100 as nilaipersen
+			from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 2 and a.tahun = '$tahun' and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	public function get_datasub1b ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT * from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 2 and a.tahun = '$tahun'  and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	
+	public function get_datasub1ci ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,  (sum(a.jawaban1)/c.bobot2)*100 as skorpersen, sum(a.jawaban1) as skor,
+			(CASE 
+        WHEN '90'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='100' THEN 'AA'
+        WHEN '80'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='90' THEN 'A' 
+        WHEN '70'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='80' THEN 'BB'
+        WHEN '60'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='70' THEN 'B'  
+        WHEN '50'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='60' THEN 'CC'
+        WHEN '30'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='50' THEN 'C'
+        WHEN '0'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='30' THEN 'D'
+        ELSE ''
+        END) as jawabanantara, 
+			d.jawaban0 as nilai,
+			(d.jawaban0/c.bobot2)*100 as nilaipersen
+			from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 3 and a.tahun = '$tahun' and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	public function get_datasub1c ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT * from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 3 and a.tahun = '$tahun'  and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+
+	public function get_datasub2ai ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,  (sum(a.jawaban1)/c.bobot2)*100 as skorpersen, sum(a.jawaban1) as skor,
+			(CASE 
+        WHEN '90'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='100' THEN 'AA'
+        WHEN '80'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='90' THEN 'A' 
+        WHEN '70'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='80' THEN 'BB'
+        WHEN '60'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='70' THEN 'B'  
+        WHEN '50'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='60' THEN 'CC'
+        WHEN '30'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='50' THEN 'C'
+        WHEN '0'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='30' THEN 'D'
+        ELSE ''
+        END) as jawabanantara, 
+			d.jawaban0 as nilai,
+			(d.jawaban0/c.bobot2)*100 as nilaipersen
+			from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 4 and a.tahun = '$tahun' and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	public function get_datasub2a ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT * from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 4 and a.tahun = '$tahun'  and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+
+	public function get_datasub2bi ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,  (sum(a.jawaban1)/c.bobot2)*100 as skorpersen, sum(a.jawaban1) as skor,
+		(CASE 
+	WHEN '90'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='100' THEN 'AA'
+	WHEN '80'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='90' THEN 'A' 
+	WHEN '70'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='80' THEN 'BB'
+	WHEN '60'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='70' THEN 'B'  
+	WHEN '50'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='60' THEN 'CC'
+	WHEN '30'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='50' THEN 'C'
+	WHEN '0'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='30' THEN 'D'
+	ELSE ''
+        END) as jawabanantara, 
+			d.jawaban0 as nilai,
+			(d.jawaban0/c.bobot2)*100 as nilaipersen
+			from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 5 and a.tahun = '$tahun' and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	public function get_datasub2b ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT * from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 5 and a.tahun = '$tahun'  and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+
+	public function get_datasub2ci ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,  (sum(a.jawaban1)/c.bobot2)*100 as skorpersen, sum(a.jawaban1) as skor,
+			(CASE 
+        WHEN '90'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='100' THEN 'AA'
+        WHEN '80'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='90' THEN 'A' 
+        WHEN '70'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='80' THEN 'BB'
+        WHEN '60'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='70' THEN 'B'  
+        WHEN '50'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='60' THEN 'CC'
+        WHEN '30'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='50' THEN 'C'
+        WHEN '0'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='30' THEN 'D'
+        ELSE ''
+        END) as jawabanantara, 
+			d.jawaban0 as nilai,
+			(d.jawaban0/c.bobot2)*100 as nilaipersen
+			from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 6 and a.tahun = '$tahun' and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	public function get_datasub2c ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT * from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 6 and a.tahun = '$tahun'  and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+
+	public function get_datasub3ai ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,  (sum(a.jawaban1)/c.bobot2)*100 as skorpersen, sum(a.jawaban1) as skor,
+			(CASE 
+        WHEN '90'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='100' THEN 'AA'
+        WHEN '80'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='90' THEN 'A' 
+        WHEN '70'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='80' THEN 'BB'
+        WHEN '60'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='70' THEN 'B'  
+        WHEN '50'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='60' THEN 'CC'
+        WHEN '30'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='50' THEN 'C'
+        WHEN '0'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='30' THEN 'D'
+        ELSE ''
+        END) as jawabanantara, 
+			d.jawaban0 as nilai,
+			(d.jawaban0/c.bobot2)*100 as nilaipersen
+			from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 7 and a.tahun = '$tahun' and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	public function get_datasub3a ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT * from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 7 and a.tahun = '$tahun'  and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+
+	public function get_datasub3bi ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,  (sum(a.jawaban1)/c.bobot2)*100 as skorpersen, sum(a.jawaban1) as skor,
+			(CASE 
+        WHEN '90'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='100' THEN 'AA'
+        WHEN '80'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='90' THEN 'A' 
+        WHEN '70'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='80' THEN 'BB'
+        WHEN '60'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='70' THEN 'B'  
+        WHEN '50'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='60' THEN 'CC'
+        WHEN '30'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='50' THEN 'C'
+        WHEN '0'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='30' THEN 'D'
+        ELSE ''
+        END) as jawabanantara, 
+			d.jawaban0 as nilai,
+			(d.jawaban0/c.bobot2)*100 as nilaipersen
+			from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 8 and a.tahun = '$tahun' and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	public function get_datasub3b ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT * from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 8 and a.tahun = '$tahun'  and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+
+	public function get_datasub3ci ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,  (sum(a.jawaban1)/c.bobot2)*100 as skorpersen, sum(a.jawaban1) as skor,
+			(CASE 
+        WHEN '90'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='100' THEN 'AA'
+        WHEN '80'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='90' THEN 'A' 
+        WHEN '70'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='80' THEN 'BB'
+        WHEN '60'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='70' THEN 'B'  
+        WHEN '50'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='60' THEN 'CC'
+        WHEN '30'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='50' THEN 'C'
+        WHEN '0'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='30' THEN 'D'
+        ELSE ''
+        END) as jawabanantara, 
+			d.jawaban0 as nilai,
+			(d.jawaban0/c.bobot2)*100 as nilaipersen
+			from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0  inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 9 and a.tahun = '$tahun' and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	public function get_datasub3c ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT * from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 9 and a.tahun = '$tahun'  and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+
+	public function get_datasub4ai ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,  (sum(a.jawaban1)/c.bobot2)*100 as skorpersen, sum(a.jawaban1) as skor,
+			(CASE 
+        WHEN '90'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='100' THEN 'AA'
+        WHEN '80'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='90' THEN 'A' 
+        WHEN '70'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='80' THEN 'BB'
+        WHEN '60'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='70' THEN 'B'  
+        WHEN '50'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='60' THEN 'CC'
+        WHEN '30'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='50' THEN 'C'
+        WHEN '0'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='30' THEN 'D'
+        ELSE ''
+        END) as jawabanantara, 
+			d.jawaban0 as nilai,
+			(d.jawaban0/c.bobot2)*100 as nilaipersen
+			from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 10 and a.tahun = '$tahun' and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	public function get_datasub4a ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT * from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 10 and a.tahun = '$tahun'  and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	public function get_datasub4bi ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,  (sum(a.jawaban1)/c.bobot2)*100 as skorpersen, sum(a.jawaban1) as skor,
+			(CASE 
+        WHEN '90'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='100' THEN 'AA'
+        WHEN '80'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='90' THEN 'A' 
+        WHEN '70'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='80' THEN 'BB'
+        WHEN '60'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='70' THEN 'B'  
+        WHEN '50'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='60' THEN 'CC'
+        WHEN '30'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='50' THEN 'C'
+        WHEN '0'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='30' THEN 'D'
+        ELSE ''
+        END) as jawabanantara, 
+			d.jawaban0 as nilai,
+			(d.jawaban0/c.bobot2)*100 as nilaipersen
+			from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 11 and a.tahun = '$tahun' and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	public function get_datasub4b ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT * from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 11 and a.tahun = '$tahun'  and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	public function get_datasub4ci ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,  (sum(a.jawaban1)/c.bobot2)*100 as skorpersen, sum(a.jawaban1) as skor,
+			(CASE 
+        WHEN '90'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='100' THEN 'AA'
+        WHEN '80'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='90' THEN 'A' 
+        WHEN '70'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='80' THEN 'BB'
+        WHEN '60'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='70' THEN 'B'  
+        WHEN '50'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='60' THEN 'CC'
+        WHEN '30'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='50' THEN 'C'
+        WHEN '0'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='30' THEN 'D'
+        ELSE ''
+        END) as jawabanantara, 
+			d.jawaban0 as nilai,
+			(d.jawaban0/c.bobot2)*100 as nilaipersen
+			from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 12 and a.tahun = '$tahun' and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	public function get_datasub4c ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT * from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.id_subkomponen = 12 and a.tahun = '$tahun'  and a.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+
+	public function get_datasub ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *,  (sum(a.jawaban1)/c.bobot2)*100 as skorpersen, sum(a.jawaban1) as skor,
+		(CASE 
+	WHEN '90'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='100' THEN 'AA'
+	WHEN '80'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='90' THEN 'A' 
+	WHEN '70'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='80' THEN 'BB'
+	WHEN '60'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='70' THEN 'B'  
+	WHEN '50'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='60' THEN 'CC'
+	WHEN '30'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='50' THEN 'C'
+	WHEN '0'<ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) && ROUND(ROUND(((sum(a.jawaban1)/c.bobot2)*100),2),2) <='30' THEN 'D'
+	ELSE ''
+        END) as jawabanantara, 
+			d.jawaban0 as nilai,
+			(d.jawaban0/c.bobot2)*100 as nilaipersen
+			from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.tahun = '$tahun' and a.id_unit = '$id_unit' GROUP BY a.id_subkomponen ");
+		return $query->result_array();
+	}
+
+	public function get_datakrit ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT * from ta_pm a  inner join ref_aspek b on a.id_aspek=b.id_aspek inner join ref_subkomponen c on a.id_subkomponen=c.id_subkomponen inner join ta_pm0 d on a.id_pm0=d.id_pm0 inner join ta_dokumen e on a.id_dokumen=e.id_dokumen where a.tahun = '$tahun' and a.id_unit = '$id_unit' GROUP BY a.id_aspek ");
+		return $query->result_array();
+	}
+
+	public function get_datakom ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *, sum((b.jawaban0)) as nilaik, 
+			((sum((b.jawaban0))/a.bobot)*100) as nilaikpersen
+			 from ref_komponen a inner join ta_pm0 b on a.id_komponen=b.id_komponen inner join ref_subkomponen c on b.id_subkomponen=c.id_subkomponen where b.tahun = '$tahun' and b.id_unit = '$id_unit' GROUP BY a.id_komponen ");
+		return $query->result_array();
+	}
+
+
+	public function get_datakom1 ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *, sum((b.jawaban0)) as nilaik, 
+			((sum((b.jawaban0))/a.bobot)*100) as nilaikpersen
+			 from ref_komponen a inner join ta_pm0 b on a.id_komponen=b.id_komponen inner join ref_subkomponen c on b.id_subkomponen=c.id_subkomponen where a.id_komponen = '1' and b.tahun = '$tahun' and b.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+
+	public function get_datakom2 ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *, sum((b.jawaban0)) as nilaik, 
+			((sum((b.jawaban0))/a.bobot)*100) as nilaikpersen
+			 from ref_komponen a inner join ta_pm0 b on a.id_komponen=b.id_komponen inner join ref_subkomponen c on b.id_subkomponen=c.id_subkomponen where a.id_komponen = '2' and b.tahun = '$tahun' and b.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+	public function get_datakom3 ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *, sum((b.jawaban0)) as nilaik, 
+			((sum((b.jawaban0))/a.bobot)*100) as nilaikpersen
+			 from ref_komponen a inner join ta_pm0 b on a.id_komponen=b.id_komponen inner join ref_subkomponen c on b.id_subkomponen=c.id_subkomponen where a.id_komponen = '3' and b.tahun = '$tahun' and b.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+
+	public function get_datakom4 ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT *, sum((b.jawaban0)) as nilaik, 
+			((sum((b.jawaban0))/a.bobot)*100) as nilaikpersen
+			 from ref_komponen a inner join ta_pm0 b on a.id_komponen=b.id_komponen inner join ref_subkomponen c on b.id_subkomponen=c.id_subkomponen where a.id_komponen = '4' and b.tahun = '$tahun' and b.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+
+	public function get_datasumkom ($tahun,$id_unit)
+	{
+		$query = $this->db->query("SELECT a.id_komponen, 100 as sumbobot, sum((b.jawaban0)) as sumnilaik, 
+			((sum((b.jawaban0))/100)*100) as sumnilaikpersen 
+			 from ref_komponen a inner join ta_pm0 b on a.id_komponen=b.id_komponen inner join ref_subkomponen c on b.id_subkomponen=c.id_subkomponen where b.tahun = '$tahun' and b.id_unit = '$id_unit' ");
+		return $query->result_array();
+	}
+
+
+	public function get_data4 ($id_unit)
+	{
+		$query = $this->db->query("SELECT * from ref_unit where id_unit = '$id_unit' ");
+	 return $query->result_array();
+	}
+
+	public function join_data ($table,$tbljoin,$join)
+	{
+		$this->db->join($tbljoin,$join);
+		return $this->db->get($table)->result_array();
+	}
+
+	public function join_data2 ($table,$tbljoin,$join,$tbljoin2,$join2)
+	{
+		$this->db->join($tbljoin,$join);
+		$this->db->join($tbljoin2,$join2);
+		return $this->db->get($table)->result_array();
+	}
+
+
+	public function get_load ($tahun,$id_unit)
+	{
+		$tahun = $this->db->escape($tahun);
+		$id_unit = $this->db->escape($id_unit);
+		$query = $this->db->query("SELECT *, count(id_pm) from ta_pm where tahun = $tahun and id_unit = $id_unit ");
+		return $query->result_array();
+	}
+
+
+	public function insert_pm ($tahun,$id_unit)
+    {
+    	$tahun = $this->db->escape($tahun);
+		$id_unit = $this->db->escape($id_unit);
+        $query = $this->db->query("INSERT INTO ta_pm0 (tahun, id_unit, id_dokumen, id_komponen, id_subkomponen)
+        SELECT
+        b.tahun,
+        b.id_unit,
+        b.id_dokumen,
+        a.id_komponen,
+        a.id_subkomponen
+        FROM
+        ref_subkomponen a
+        JOIN 
+        ta_dokumen b
+        WHERE
+        b.tahun = $tahun and b.id_unit = $id_unit ");
+        $query2 = $this->db->query("INSERT INTO ta_pm (tahun, id_unit, id_pm0, id_dokumen, id_komponen, id_subkomponen, id_aspek)
+        SELECT
+        b.tahun,
+        b.id_unit,
+        b.id_pm0,
+        b.id_dokumen,
+        b.id_komponen,
+        b.id_subkomponen,
+        a.id_aspek
+        FROM
+        ref_aspek a
+        JOIN 
+         ta_pm0 b
+         ON a.id_subkomponen=b.id_subkomponen
+        WHERE
+        b.tahun = $tahun and b.id_unit = $id_unit ");
+    }
+
+
+	public function input_data ($data,$table)
+	{
+	 $this->db->insert($table,$data); 
+	}
+
+	/*public function delete_data ($where,$table){
+
+		$this->db->where($where);
+		$this->db->delete($table);
+	}*/
+
+
+	public function update_data ($where,$data,$table){
+		$this->db->where($where);
+		$this->db->update($table,$data);
+	}
+
+	public function update_status_data ($where,$data,$table){
+		$this->db->where($where);
+		$this->db->update($table,$data);
+	}
+
+}
+
+ ?>
